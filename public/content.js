@@ -86,8 +86,23 @@ export async function loadSite() {
   document.querySelector('#hero-about').textContent = state.settings.about_text;
   document.querySelector('#footer-note').textContent = state.settings.contact_note;
   
-  // Theme: set sport-specific styling
-  document.documentElement.dataset.sport = sportKey(state.settings.sport_name);
+  // Theme: set sport-specific styling with loading bar
+  const newSport = sportKey(state.settings.sport_name);
+  const oldSport = document.documentElement.dataset.sport;
+  
+  if (newSport !== oldSport) {
+    // Show loading bar when theme changes
+    const loader = document.querySelector('#theme-loader');
+    loader.classList.add('active');
+    
+    // Apply new theme
+    document.documentElement.dataset.sport = newSport;
+    
+    // Wait for theme transition to complete
+    await new Promise(resolve => setTimeout(resolve, 900));
+  } else {
+    document.documentElement.dataset.sport = newSport;
+  }
   
   // Brand colour safety: only set if valid CSS colour
   if (CSS.supports('color', state.settings.primary_colour)) {

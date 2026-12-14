@@ -1528,3 +1528,34 @@ footer a:hover {
     color: #000;
   }
 }
+
+/* Theme loading bar */
+.theme-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), #00ff88, var(--primary));
+  width: 0;
+  z-index: 9999;
+  transition: width 0.3s ease;
+}
+
+.theme-loader.active {
+  animation: themeLoading 0.8s ease-in-out;
+}
+
+@keyframes themeLoading {
+  0% {
+    width: 0;
+    opacity: 1;
+  }
+  90% {
+    width: 100%;
+    opacity: 1;
+  }
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
+}
