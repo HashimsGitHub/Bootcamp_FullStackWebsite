@@ -288,7 +288,6 @@ async function renderAdminSettings(panel) {
   const form = makeElement('form', undefined, 'form-card');
   for (const [name, label, maxLength] of [
     ['site_name', 'Site name', 100],
-    ['sport_name', 'Sport name', 80],
     ['tagline', 'Tagline', 180],
     ['about_text', 'About text', 3000],
     ['contact_note', 'Contact note (no personal details)', 500]
@@ -300,6 +299,29 @@ async function renderAdminSettings(panel) {
       maxLength
     });
   }
+  
+  // Theme selector dropdown
+  addField(form, 'sport_name', 'Sport / Theme', {
+    type: 'select',
+    value: settings.sport_name,
+    required: true,
+    options: [
+      { value: 'Soccer', label: '⚽ Soccer' },
+      { value: 'Cricket', label: '🏏 Cricket' },
+      { value: 'American Football', label: '🏈 American Football' },
+      { value: 'Tennis', label: '🎾 Tennis' },
+      { value: 'Basketball', label: '🏀 Basketball' },
+      { value: 'Swimming', label: '🏊 Swimming' },
+      { value: 'Volleyball', label: '🏐 Volleyball' },
+      { value: 'Rugby', label: '🏉 Rugby' },
+      { value: 'AFL', label: '🏐 Australian Football' },
+      { value: 'Hockey', label: '🏒 Hockey' },
+      { value: 'Netball', label: '🏀 Netball' },
+      { value: 'Baseball', label: '⚾ Baseball' },
+      { value: 'Community sport', label: '🏟️ Community sport (Generic)' }
+    ]
+  });
+  
   addField(form, 'primary_colour', 'Primary colour', { type: 'color', value: settings.primary_colour });
   const save = makeElement('button', 'Save site settings');
   save.type = 'submit';
@@ -308,7 +330,7 @@ async function renderAdminSettings(panel) {
     event.preventDefault();
     await runTask(async () => {
       await api('/api/admin/settings', { method: 'PUT', body: formValues(form) });
-      setMessage('Site settings saved.');
+      setMessage('Site settings saved. Theme updated.');
       await loadSite();
     });
   });
