@@ -1,7 +1,7 @@
 // Builds the administrator tabs using the shared, server-checked APIs.
 
 import { state, api, makeElement, addField, addButton, formValues, setMessage, runTask } from './shared.js';
-import { refreshTeams, buildTeamEditor, buildFixtureForm, buildNewsForm, newsEditor } from './content.js';
+import { refreshTeams, buildTeamEditor, buildFixtureForm, buildNewsForm, newsEditor, addImageUpload } from './content.js';
 
 async function renderAdminUsers(panel) {
   const result = await api('/api/admin/users');

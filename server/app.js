@@ -21,6 +21,7 @@ const CHANGE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 export function createApp({ db, config, staticDirectory = publicDirectory }) {
   const app = express();
 
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(cookieSession({
     name: 'community_session',
