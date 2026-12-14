@@ -1,0 +1,185 @@
+<!-- Main pages and forms for the Community Sports Website. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e5b42">
+  <title>Community Sports Club</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Home">
+      <img id="site-logo" alt="" hidden>
+      <span id="site-logo-placeholder" class="logo-placeholder" aria-hidden="true">Club</span>
+      <span id="site-name">Community Sports Club</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="/news">News</a>
+      <a href="/fixtures">Fixtures</a>
+      <a href="/teams" data-signed-in>Teams</a>
+      <a href="/coach" data-coach>Coach dashboard</a>
+      <a href="/admin" data-admin>Admin</a>
+      <a href="/privacy">Privacy</a>
+    </nav>
+    <div class="account-links">
+      <span id="account-status">Visitor</span>
+      <a href="/login" data-signed-out>Log in</a>
+      <a href="/register" data-signed-out>Register</a>
+      <button id="logout-button" class="link-button" type="button" data-signed-in hidden>Log out</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+
+    <section class="page" data-page="/">
+      <div class="hero">
+        <div class="hero-copy">
+          <p id="hero-sport" class="eyebrow">Community sport</p>
+          <h1 id="hero-title">A place to play, learn and belong.</h1>
+          <p id="hero-about">Welcome to our community sports club.</p>
+        </div>
+        <div id="hero-placeholder" class="placeholder">Add a club image in Site settings</div>
+        <img id="hero-image" alt="" hidden>
+      </div>
+      <section>
+        <h2>Latest news</h2>
+        <div id="home-news" class="card-grid"></div>
+        <a href="/news">All news</a>
+      </section>
+      <section>
+        <h2>Coming up</h2>
+        <div id="home-events" class="card-grid"></div>
+        <a href="/fixtures">All fixtures and events</a>
+      </section>
+    </section>
+
+    <section class="page" data-page="/news" hidden>
+      <h1>News</h1>
+      <div id="news-list" class="card-grid"></div>
+    </section>
+
+    <section class="page" data-page="/fixtures" hidden>
+      <h1>Fixtures and events</h1>
+      <h2>Upcoming</h2>
+      <div id="upcoming-list" class="card-grid"></div>
+      <h2>Results</h2>
+      <div id="results-list" class="card-grid"></div>
+    </section>
+
+    <section class="page" data-page="/login" hidden>
+      <h1>Log in</h1>
+      <form id="login-form" class="form-card">
+        <label>Username <input name="username" autocomplete="username" required minlength="3" maxlength="20"></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Log in</button>
+      </form>
+    </section>
+
+    <section class="page" data-page="/register" hidden>
+      <h1>Register</h1>
+      <p>Pick a nickname. Do not use your real name.</p>
+      <form id="register-form" class="form-card">
+        <label>Nickname <input name="username" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}"></label>
+        <label>Password <input name="password" type="password" autocomplete="new-password" required minlength="8"></label>
+        <label>Class join code <input name="joinCode" type="password" autocomplete="off" required></label>
+        <button type="submit">Create player account</button>
+      </form>
+    </section>
+
+    <section class="page" data-page="/change-password" hidden>
+      <h1>Change password</h1>
+      <p>Choose a password with at least 8 characters.</p>
+      <form id="change-password-form" class="form-card">
+        <label>Current password <input name="currentPassword" type="password" autocomplete="current-password" required></label>
+        <label>New password <input name="newPassword" type="password" autocomplete="new-password" required minlength="8"></label>
+        <button type="submit">Save new password</button>
+      </form>
+    </section>
+
+    <section class="page" data-page="/teams" hidden>
+      <h1>Teams</h1>
+      <p>Team rosters show nicknames only.</p>
+      <div id="teams-list" class="stack"></div>
+    </section>
+
+    <section class="page" data-page="/coach" hidden>
+      <h1>Coach dashboard</h1>
+      <section>
+        <h2>Create a team</h2>
+        <form id="create-team-form" class="form-card">
+          <label>Team name <input name="name" required maxlength="100"></label>
+          <label>Description <textarea name="description" rows="3" maxlength="3000"></textarea></label>
+          <button type="submit">Create team</button>
+        </form>
+      </section>
+      <section>
+        <h2>My teams</h2>
+        <div id="coach-teams" class="stack"></div>
+      </section>
+      <section>
+        <h2>Add a fixture or event</h2>
+        <form id="create-fixture-form" class="form-card"></form>
+      </section>
+      <section>
+        <h2>Publish news</h2>
+        <form id="create-news-form" class="form-card">
+          <label>Title <input name="title" required maxlength="160"></label>
+          <label>News text <textarea name="body" rows="5" required maxlength="10000"></textarea></label>
+          <button type="submit">Publish news</button>
+        </form>
+      </section>
+      <section>
+        <h2>My fixtures</h2>
+        <div id="coach-fixtures" class="stack"></div>
+      </section>
+      <section>
+        <h2>My news</h2>
+        <div id="coach-news" class="stack"></div>
+      </section>
+    </section>
+
+    <section class="page" data-page="/admin" hidden>
+      <h1>Admin panel</h1>
+      <div class="tabs" role="tablist" aria-label="Admin sections">
+        <button type="button" role="tab" data-admin-tab="users" aria-selected="true">Users</button>
+        <button type="button" role="tab" data-admin-tab="teams" aria-selected="false">Teams</button>
+        <button type="button" role="tab" data-admin-tab="players" aria-selected="false">Players</button>
+        <button type="button" role="tab" data-admin-tab="fixtures" aria-selected="false">Fixtures</button>
+        <button type="button" role="tab" data-admin-tab="news" aria-selected="false">News</button>
+        <button type="button" role="tab" data-admin-tab="settings" aria-selected="false">Site settings</button>
+      </div>
+      <div id="admin-panel" class="stack" role="tabpanel"></div>
+    </section>
+
+    <section class="page" data-page="/privacy" hidden>
+      <h1>Privacy</h1>
+      <p>This site is for a class community. Use a nickname and do not share private details.</p>
+      <h2>What is stored</h2>
+      <ul>
+        <li>Your username (nickname), an internal account ID, your password hash (not your password), your role, account creation time, and whether a temporary password must be changed.</li>
+        <li>A signed-in session cookie containing your username, internal account ID, and session version.</li>
+        <li>Internal record IDs, team names, descriptions, coach usernames, team image names, roster usernames, and membership dates.</li>
+        <li>Fixture type, title, opponent, venue, start time, status, scores, and notes.</li>
+        <li>News title, text, image name, author username, and publication time.</li>
+        <li>Site name, sport name, tagline, about text, contact note, primary colour, and logo and hero image names.</li>
+        <li>Uploaded team, news, logo, and hero image files after they are resized and re-encoded to remove image metadata.</li>
+        <li>Short-lived, in-memory counters used to slow repeated sign-in and registration attempts. These are not saved to the database.</li>
+      </ul>
+      <p>Do not upload photos of people or anything showing a name. Use logos, equipment, grounds or drawings.</p>
+      <p>Do not use your real name. The site does not ask for your email, phone number, address, date of birth, school, or personal location.</p>
+      <p>For help, ask a coach or your class administrator in person.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p id="footer-note">Community sports, made together.</p>
+    <a href="/privacy">Privacy</a>
+  </footer>
+</body>
+</html>
