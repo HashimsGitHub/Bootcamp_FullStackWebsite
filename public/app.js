@@ -10,6 +10,15 @@ async function renderCurrentPage() {
     section.hidden = section.dataset.page !== currentPath;
   });
 
+  // Theme: underline the menu link for the current page.
+  document.querySelectorAll('nav a[href]').forEach((link) => {
+    if (link.getAttribute('href') === currentPath) {
+      link.setAttribute('aria-current', 'page');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  });
+
   const routeRenderers = {
     '/': renderHome,
     '/news': renderNewsPage,
@@ -70,10 +79,26 @@ function bindStaticForms() {
       await runTask(() => renderAdmin(button.dataset.adminTab));
     });
   });
+
+  // Handle navigation link clicks for client-side routing
+  document.querySelectorAll('nav a[href]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const href = link.getAttribute('href');
+      if (href && href.startsWith('/')) {
+        event.preventDefault();
+        window.history.pushState(null, '', href);
+        renderCurrentPage();
+      }
+    });
+  });
 }
 
 async function start() {
   bindStaticForms();
+  
+  // Handle browser back/forward buttons
+  window.addEventListener('popstate', renderCurrentPage);
+  
   try {
     const auth = await api('/api/auth/me');
     state.user = auth.user;
