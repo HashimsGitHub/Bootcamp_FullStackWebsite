@@ -1,13 +1,14 @@
 <!-- Main pages and forms for the Community Sports Website. -->
 <!doctype html>
-<html lang="en">
+<html lang="en" data-sport="generic">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1e5b42">
+  <meta name="theme-color" content="#0d0f13">
   <title>Community Sports Club</title>
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.js"></script>
+  <script src="/match-widgets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -43,19 +44,32 @@
           <p id="hero-sport" class="eyebrow">Community sport</p>
           <h1 id="hero-title">A place to play, learn and belong.</h1>
           <p id="hero-about">Welcome to our community sports club.</p>
+          <div class="hero-actions">
+            <a class="btn btn-lg" href="/fixtures">View fixtures</a>
+            <a class="more" href="/news">Latest news</a>
+          </div>
         </div>
         <div id="hero-placeholder" class="placeholder">Add a club image in Site settings</div>
         <img id="hero-image" alt="" hidden>
       </div>
-      <section>
-        <h2>Latest news</h2>
-        <div id="home-news" class="card-grid"></div>
-        <a href="/news">All news</a>
+      <!-- Match widgets: filled by match-widgets.js. Hidden until data is passed in. -->
+      <section id="match-centre" class="match-centre" aria-label="Match centre" hidden>
+        <article id="last-result" class="widget score-strip" aria-live="polite" hidden></article>
+        <article id="next-match" class="widget next-match" hidden></article>
       </section>
       <section>
-        <h2>Coming up</h2>
+        <div class="section-head">
+          <h2>Latest news</h2>
+          <a class="section-link" href="/news">All news</a>
+        </div>
+        <div id="home-news" class="card-grid"></div>
+      </section>
+      <section>
+        <div class="section-head">
+          <h2>Coming up</h2>
+          <a class="section-link" href="/fixtures">All fixtures and events</a>
+        </div>
         <div id="home-events" class="card-grid"></div>
-        <a href="/fixtures">All fixtures and events</a>
       </section>
     </section>
 

@@ -33,6 +33,26 @@ function canManage() {
   return state.user && ['coach', 'admin'].includes(state.user.role);
 }
 
+function sportKey(name) {
+  if (!name) return 'generic';
+  const lower = name.toLowerCase().trim();
+  
+  if (['soccer', 'football', 'futsal'].includes(lower)) return 'soccer';
+  if (['cricket', 't20'].includes(lower)) return 'cricket';
+  if (['american football', 'gridiron', 'nfl'].includes(lower)) return 'nfl';
+  if (['tennis', 'padel', 'pickleball'].includes(lower)) return 'tennis';
+  if (lower === 'basketball') return 'basketball';
+  if (['swimming', 'swim', 'diving', 'water polo', 'triathlon'].includes(lower)) return 'swimming';
+  if (['volleyball', 'beach volleyball'].includes(lower)) return 'volleyball';
+  if (lower === 'rugby') return 'rugby';
+  if (['afl', 'aussie rules'].includes(lower)) return 'afl';
+  if (lower === 'hockey') return 'hockey';
+  if (lower === 'netball') return 'netball';
+  if (['baseball', 'softball'].includes(lower)) return 'baseball';
+  
+  return 'generic';
+}
+
 export function configureHeader() {
   const signedIn = Boolean(state.user);
   document.querySelectorAll('[data-signed-in]').forEach((item) => {
@@ -65,7 +85,15 @@ export async function loadSite() {
   document.querySelector('#hero-title').textContent = state.settings.tagline;
   document.querySelector('#hero-about').textContent = state.settings.about_text;
   document.querySelector('#footer-note').textContent = state.settings.contact_note;
-  document.documentElement.style.setProperty('--primary', state.settings.primary_colour);
+  
+  // Theme: set sport-specific styling
+  document.documentElement.dataset.sport = sportKey(state.settings.sport_name);
+  
+  // Brand colour safety: only set if valid CSS colour
+  if (CSS.supports('color', state.settings.primary_colour)) {
+    document.documentElement.style.setProperty('--primary', state.settings.primary_colour);
+  }
+  
   const heroImage = document.querySelector('#hero-image');
   setImage(heroImage, state.settings.hero_image_name, `${state.settings.site_name} grounds`);
   document.querySelector('#hero-placeholder').hidden = Boolean(state.settings.hero_image_name);
@@ -93,6 +121,46 @@ export async function renderHome() {
   const eventsTarget = document.querySelector('#home-events');
   eventsTarget.replaceChildren(...upcoming.map((item) => fixtureCard(item)));
   if (!upcoming.length) emptyMessage(eventsTarget, 'There are no upcoming events yet.');
+
+  renderMatchCentre(fixtures);
+}
+
+// Theme: fills the "Next match" and "Latest result" widgets (match-widgets.js).
+function byStart(a, b) {
+  return (Date.parse(a.starts_at) || 0) - (Date.parse(b.starts_at) || 0);
+}
+
+function widgetFixture(item) {
+  return {
+    title: item.title,
+    opponent: item.opponent || '',
+    venue: item.venue || '',
+    start: item.starts_at,
+    ourScore: item.our_score,
+    theirScore: item.their_score,
+    label: item.type === 'match' ? undefined : item.type
+  };
+}
+
+function renderMatchCentre(fixtures) {
+  if (!window.MatchWidgets) return;
+  const now = Date.now();
+  const upcoming = fixtures
+    .filter((item) => item.status === 'scheduled' && Date.parse(item.starts_at) >= now)
+    .sort(byStart);
+  // Prefer a real match; fall back to the next training or event.
+  const next = upcoming.find((item) => item.type === 'match') || upcoming[0];
+  const last = fixtures
+    .filter((item) => item.status === 'completed')
+    .sort(byStart)
+    .pop();
+
+  window.MatchWidgets.render({
+    clubName: state.settings?.site_name,
+    timeZone: state.timezone,
+    nextMatch: next ? widgetFixture(next) : null,
+    lastResult: last ? widgetFixture(last) : null
+  });
 }
 
 export async function renderNewsPage() {
