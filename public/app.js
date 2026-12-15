@@ -4,7 +4,7 @@ import { state, api, setMessage, formValues, runTask, setRefreshHandler } from '
 import { configureHeader, loadSite, renderHome, renderNewsPage, renderFixturesPage, renderTeamsPage, renderCoachPage } from './content.js';
 import { renderAdmin } from './admin.js';
 
-async function renderCurrentPage() {
+function selectCurrentPage() {
   const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
   document.querySelectorAll('[data-page]').forEach((section) => {
     section.hidden = section.dataset.page !== currentPath;
@@ -19,6 +19,11 @@ async function renderCurrentPage() {
     }
   });
 
+  return currentPath;
+}
+
+async function renderCurrentPage() {
+  const currentPath = selectCurrentPage();
   const routeRenderers = {
     '/': renderHome,
     '/news': renderNewsPage,
@@ -94,6 +99,7 @@ function bindStaticForms() {
 }
 
 async function start() {
+  selectCurrentPage();
   bindStaticForms();
   
   // Handle browser back/forward buttons
