@@ -6,11 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d0f13">
   <title>Community Sports Club</title>
+  <script>if (location.pathname.replace(/\/+$/, '') === '') document.documentElement.classList.add('home-loading');</script>
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.js"></script>
   <script src="/match-widgets.js" defer></script>
 </head>
 <body>
+  <div id="site-loading" class="site-loading" role="status" aria-live="polite">
+    <span>Loading site</span>
+    <progress id="site-loading-progress" max="100" value="10" aria-label="Loading site"></progress>
+  </div>
   <!-- Theme loading bar -->
   <div id="theme-loader" class="theme-loader"></div>
   

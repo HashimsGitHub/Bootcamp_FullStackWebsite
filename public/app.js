@@ -38,6 +38,17 @@ async function renderCurrentPage() {
   }
 }
 
+async function waitForHomeImages() {
+  const images = [...document.querySelectorAll('.site-header img:not([hidden]), [data-page="/"] img:not([hidden])')];
+  const background = getComputedStyle(document.querySelector('.hero')).backgroundImage;
+  for (const match of background.matchAll(/url\(["']?(.*?)["']?\)/g)) {
+    const image = new Image();
+    image.src = match[1];
+    images.push(image);
+  }
+  await Promise.all(images.map((image) => image.decode().catch(() => {})));
+}
+
 function bindForm(id, endpoint, onSuccess) {
   const form = document.querySelector(id);
   form.addEventListener('submit', async (event) => {
@@ -101,6 +112,8 @@ function bindStaticForms() {
 async function start() {
   selectCurrentPage();
   bindStaticForms();
+  const loadingProgress = document.querySelector('#site-loading-progress');
+  let redirecting = false;
   
   // Handle browser back/forward buttons
   window.addEventListener('popstate', renderCurrentPage);
@@ -109,10 +122,12 @@ async function start() {
     const auth = await api('/api/auth/me');
     state.user = auth.user;
     configureHeader();
+    loadingProgress.value = 30;
 
     const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
     if (state.user?.must_change_password) {
       if (currentPath !== '/change-password') {
+        redirecting = true;
         window.location.replace('/change-password');
         return;
       }
@@ -121,9 +136,17 @@ async function start() {
     }
 
     await loadSite();
+    loadingProgress.value = 60;
     await renderCurrentPage();
+    loadingProgress.value = 85;
+    if (document.documentElement.classList.contains('home-loading')) {
+      await waitForHomeImages();
+    }
+    loadingProgress.value = 100;
   } catch (error) {
     setMessage(error.message || 'The site could not be loaded.', true);
+  } finally {
+    if (!redirecting) document.documentElement.classList.remove('home-loading');
   }
 }
 
