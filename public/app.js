@@ -85,6 +85,42 @@ function bindForm(id, endpoint, onSuccess) {
   });
 }
 
+function setupMobileMenu() {
+  const header = document.querySelector('.site-header');
+  const toggle = document.querySelector('#menu-toggle');
+  const menu = document.querySelector('#header-menu');
+
+  function setOpen(open) {
+    header.classList.toggle('menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+
+  toggle.addEventListener('click', () => {
+    setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('#header-menu a') || event.target.closest('#menu-toggle')) return;
+    if (!header.contains(event.target)) setOpen(false);
+  });
+
+  menu.addEventListener('click', (event) => {
+    if (event.target.closest('a[href]')) setOpen(false);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  window.matchMedia('(min-width: 961px)').addEventListener('change', (event) => {
+    if (event.matches) setOpen(false);
+  });
+}
+
 function bindStaticForms() {
   bindForm('#login-form', '/api/auth/login', async (result) => {
     state.user = result.user;
@@ -144,6 +180,7 @@ function bindStaticForms() {
 
 async function start() {
   selectCurrentPage();
+  setupMobileMenu();
   bindStaticForms();
   const loadingProgress = document.querySelector('#site-loading-progress');
   let redirecting = false;

@@ -26,20 +26,27 @@
       <span id="site-logo-placeholder" class="logo-placeholder" aria-hidden="true">Club</span>
       <span id="site-name">Community Sports Club</span>
     </a>
-    <nav aria-label="Main navigation">
-      <a href="/">Home</a>
-      <a href="/news">News</a>
-      <a href="/fixtures">Fixtures</a>
-      <a href="/teams" data-signed-in>Teams</a>
-      <a href="/coach" data-coach>Coach dashboard</a>
-      <a href="/admin" data-admin>Admin</a>
-      <a href="/privacy">Privacy</a>
-    </nav>
-    <div class="account-links">
-      <span id="account-status">Visitor</span>
-      <a href="/login" data-signed-out>Log in</a>
-      <a href="/register" data-signed-out>Register</a>
-      <button id="logout-button" class="link-button" type="button" data-signed-in hidden>Log out</button>
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Open menu" aria-controls="header-menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div id="header-menu" class="header-menu">
+      <nav aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/news">News</a>
+        <a href="/fixtures">Fixtures</a>
+        <a href="/teams" data-signed-in>Teams</a>
+        <a href="/coach" data-coach>Coach dashboard</a>
+        <a href="/admin" data-admin>Admin</a>
+        <a href="/privacy">Privacy</a>
+      </nav>
+      <div class="account-links">
+        <span id="account-status">Visitor</span>
+        <a href="/login" data-signed-out>Log in</a>
+        <a href="/register" data-signed-out>Register</a>
+        <button id="logout-button" class="link-button" type="button" data-signed-in hidden>Log out</button>
+      </div>
     </div>
   </header>
 

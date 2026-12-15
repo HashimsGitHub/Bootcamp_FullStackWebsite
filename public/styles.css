@@ -250,6 +250,37 @@ select:focus-visible {
   -webkit-backdrop-filter: blur(12px);
 }
 
+.header-menu {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.menu-toggle {
+  display: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: rgb(13 15 19 / 0.8);
+  color: #fff;
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  width: 1.35rem;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  transition: transform 0.2s var(--ease), opacity 0.2s var(--ease);
+}
+
 /* On the home page the header floats over the hero photo */
 body:has(.page[data-page="/"]:not([hidden])) .site-header {
   position: absolute;
@@ -1475,23 +1506,75 @@ footer a:hover {
 @media (max-width: 960px) {
   .site-header {
     flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .brand {
+    margin-right: auto;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .header-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: var(--gutter);
+    right: var(--gutter);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: rgb(13 15 19 / 0.98);
+    box-shadow: var(--shadow);
+  }
+
+  .site-header.menu-open .header-menu {
+    display: flex;
+  }
+
+  .site-header.menu-open .menu-toggle span:nth-child(1) {
+    transform: translateY(0.46rem) rotate(45deg);
+  }
+
+  .site-header.menu-open .menu-toggle span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .site-header.menu-open .menu-toggle span:nth-child(3) {
+    transform: translateY(-0.46rem) rotate(-45deg);
   }
 
   nav {
-    order: 3;
     width: 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin-inline: -0.85rem;
-    scrollbar-width: none;
-  }
-
-  nav::-webkit-scrollbar {
-    display: none;
+    flex-direction: column;
+    align-items: stretch;
   }
 
   nav a {
     flex: none;
+    width: 100%;
+    padding: 0.75rem 0.85rem;
+    border-radius: var(--radius-sm);
+  }
+
+  nav a::after {
+    display: none;
+  }
+
+  nav a[aria-current="page"] {
+    background: var(--surface-2);
+  }
+
+  .account-links {
+    width: 100%;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+    padding-top: 0.75rem;
   }
 
   .hero {
