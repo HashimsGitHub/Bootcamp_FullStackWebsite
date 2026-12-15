@@ -1,0 +1,13 @@
+{
+  "rewrites": [
+    { "source": "/news", "destination": "/index.html" },
+    { "source": "/fixtures", "destination": "/index.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/register", "destination": "/index.html" },
+    { "source": "/change-password", "destination": "/index.html" },
+    { "source": "/teams", "destination": "/index.html" },
+    { "source": "/coach", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/privacy", "destination": "/index.html" }
+  ]
+}

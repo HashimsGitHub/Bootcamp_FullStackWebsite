@@ -82,6 +82,17 @@ npm start
 
 Open [http://localhost:3000](http://localhost:3000). The first admin signs in with `ADMIN_USERNAME` and `ADMIN_PASSWORD`, then uses `/admin` to manage the site. Admin-created accounts receive a temporary password that must be changed at first login; give that password to the student privately.
 
+## Deploy to Vercel
+
+1. Import the GitHub repository into Vercel with the project root set to this directory. Use the Express framework preset; Vercel selects a Node.js version compatible with `package.json` (24 or newer).
+2. Add every variable from `.env.example` in the Vercel project settings for each environment you deploy. Use private, unique values; do not commit `.env`.
+3. Run `npm run seed` locally with the same EasyDB credentials before the first deployment. This initializes the database; deploying does not run the seed.
+4. Deploy the Git branch, then check `/api/health`, `/login`, and `/register` on the deployed site. Redeploy after changing environment variables.
+
+Changing `ADMIN_PASSWORD` in Vercel does not change an existing admin's password. Change it in the site or use the documented seed reset with the intended EasyDB credentials. Use separate EasyDB credentials for preview deployments if they must not access production data.
+
+Login and registration rate limits use in-memory storage and are not shared across Vercel function instances. Configure a shared rate limiter or Vercel Firewall before relying on them for production protection.
+
 ## Make it your sport
 
 1. Sign in as an admin and open **Admin > Site settings**.
