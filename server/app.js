@@ -13,13 +13,20 @@ import { createAuthRouter } from './routes-auth.js';
 import { createContentRouter } from './routes-content.js';
 import { createImagesRouter } from './routes-images.js';
 import { createTeamsRouter } from './routes-teams.js';
+import { createCache, withWriteInvalidation } from './cache.js';
 import { getSettings } from './site-settings.js';
 
 const publicDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
 const CHANGE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+// Public read-only routes that never use the signed-in user, so they skip the user lookup.
+const PUBLIC_READS = /^\/(?:health|site|news|fixtures|images\/[^/]+)$/;
+const READ_CACHE_MS = 20 * 1000;
+const SPORT_IMAGE_MAX_AGE = 7 * 24 * 60 * 60;
 
-export function createApp({ db, config, staticDirectory = publicDirectory }) {
+export function createApp({ db: database, config, staticDirectory = publicDirectory }) {
   const app = express();
+  const cache = createCache();
+  const db = withWriteInvalidation(database, cache);
 
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
@@ -40,7 +47,13 @@ export function createApp({ db, config, staticDirectory = publicDirectory }) {
     }
     next();
   });
-  app.use('/api', (request, response, next) => resolveSession(db, request, response, next));
+  app.use('/api', (request, response, next) => {
+    if (request.method === 'GET' && PUBLIC_READS.test(request.path)) {
+      next();
+      return;
+    }
+    resolveSession(db, request, response, next);
+  });
   app.use('/api', (request, response, next) => {
     const allowedPath = [
       '/auth/me',
@@ -60,14 +73,14 @@ export function createApp({ db, config, staticDirectory = publicDirectory }) {
 
   app.get('/api/site', async (request, response) => {
     response.json({
-      settings: await getSettings(db),
+      settings: await cache.get('settings', READ_CACHE_MS, () => getSettings(db)),
       timezone: config.timezone
     });
   });
 
   app.use('/api/auth', createAuthRouter({ db, config }));
-  app.use('/api/teams', createTeamsRouter({ db }));
-  app.use('/api', createContentRouter({ db }));
+  app.use('/api/teams', createTeamsRouter({ db, cache, ttl: READ_CACHE_MS }));
+  app.use('/api', createContentRouter({ db, cache, ttl: READ_CACHE_MS }));
   app.use('/api/admin', createAdminRouter({ db }));
   app.use('/api/images', createImagesRouter({ db }));
 
@@ -75,7 +88,14 @@ export function createApp({ db, config, staticDirectory = publicDirectory }) {
     response.status(404).json({ error: 'That API route could not be found.' });
   });
 
-  app.use(express.static(staticDirectory, { index: 'index.html' }));
+  app.use(express.static(staticDirectory, {
+    index: 'index.html',
+    setHeaders(response, filePath) {
+      if (filePath.includes(`${path.sep}images${path.sep}sports${path.sep}`)) {
+        response.set('Cache-Control', `public, max-age=${SPORT_IMAGE_MAX_AGE}`);
+      }
+    }
+  }));
   app.get(/^(?!\/api\/).*/, (request, response) => {
     response.sendFile(path.join(staticDirectory, 'index.html'));
   });

@@ -4,6 +4,15 @@ const requestHeader = 'X-Community-Request';
 export const state = { user: null, settings: null, timezone: 'UTC', adminTab: 'users' };
 let refreshHandler = async () => {};
 
+// Remembers GET responses for a short time so switching pages does not refetch
+// the same data. Any change (POST/PUT/PATCH/DELETE) clears it.
+const GET_CACHE_MS = 30 * 1000;
+const getCache = new Map();
+
+export function clearApiCache() {
+  getCache.clear();
+}
+
 export function setRefreshHandler(handler) {
   refreshHandler = handler;
 }
@@ -25,9 +34,31 @@ export function setMessage(message, isError = false) {
   element.classList.toggle('error', isError);
 }
 
-export async function api(url, options = {}) {
-  const headers = new Headers(options.headers || {});
+export function api(url, options = {}) {
   const method = options.method || 'GET';
+  if (method !== 'GET') {
+    getCache.clear();
+    return send(url, options, method).finally(clearApiCache);
+  }
+  if (options.fresh) getCache.delete(url);
+
+  const hit = getCache.get(url);
+  if (hit && hit.expires > Date.now()) return hit.promise;
+  const promise = send(url, options, method);
+  getCache.set(url, { promise, expires: Date.now() + GET_CACHE_MS });
+  promise.catch(() => {
+    if (getCache.get(url)?.promise === promise) getCache.delete(url);
+  });
+  return promise;
+}
+
+// Starts loading data in the background; errors are ignored here and shown later if needed.
+export function prefetch(...urls) {
+  for (const url of urls) api(url).catch(() => {});
+}
+
+async function send(url, options, method) {
+  const headers = new Headers(options.headers || {});
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
     headers.set(requestHeader, '1');
   }
@@ -118,6 +149,8 @@ export function imageCard(parent, name, alt) {
     const image = makeElement('img');
     image.src = `/api/images/${encodeURIComponent(name)}`;
     image.alt = alt;
+    image.loading = 'lazy';
+    image.decoding = 'async';
     parent.append(image);
   } else {
     parent.append(makeElement('div', 'Image placeholder', 'placeholder'));

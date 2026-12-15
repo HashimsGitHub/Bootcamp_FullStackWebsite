@@ -9,5 +9,16 @@
     { "source": "/coach", "destination": "/index.html" },
     { "source": "/admin", "destination": "/index.html" },
     { "source": "/privacy", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/images/sports/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
   ]
 }

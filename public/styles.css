@@ -1525,6 +1525,24 @@ footer a:hover {
   }
 }
 
+/* Thin moving bar at the top while a page loads its data (performance pack) */
+html.is-routing::after {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 9999;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent) no-repeat;
+  background-size: 40% 100%;
+  background-position: -40% 0;
+  animation: route-bar 0.9s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes route-bar {
+  to { background-position: 140% 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

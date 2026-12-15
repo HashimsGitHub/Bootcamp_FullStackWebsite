@@ -72,23 +72,23 @@ async function findNews(db, id) {
   ], { id }));
 }
 
-export function createContentRouter({ db }) {
+export function createContentRouter({ db, cache, ttl }) {
   const router = Router();
 
   router.get('/news', async (request, response) => {
-    const news = rowsFrom(await db.select('news', [
+    const news = await cache.get('news', ttl, async () => rowsFrom(await db.select('news', [
       'id',
       'title',
       'body',
       'image_name',
       'author_username',
       'published_at'
-    ], {}, { orderBy: 'published_at', order: 'desc', limit: 1000 }));
+    ], {}, { orderBy: 'published_at', order: 'desc', limit: 1000 })));
     response.json({ news });
   });
 
   router.get('/fixtures', async (request, response) => {
-    const fixtures = rowsFrom(await db.select('fixtures', [
+    const fixtures = await cache.get('fixtures', ttl, async () => rowsFrom(await db.select('fixtures', [
       'id',
       'team_id',
       'type',
@@ -100,7 +100,7 @@ export function createContentRouter({ db }) {
       'our_score',
       'their_score',
       'notes'
-    ], {}, { orderBy: 'starts_at', order: 'asc', limit: 1000 }));
+    ], {}, { orderBy: 'starts_at', order: 'asc', limit: 1000 })));
     response.json({ fixtures });
   });
 

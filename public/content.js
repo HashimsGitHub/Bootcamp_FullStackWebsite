@@ -76,8 +76,8 @@ export function configureHeader() {
   document.querySelector('#site-logo-placeholder').hidden = Boolean(logoName);
 }
 
-export async function loadSite() {
-  const result = await api('/api/site');
+export async function loadSite({ fresh = false } = {}) {
+  const result = await api('/api/site', { fresh });
   state.settings = result.settings;
   state.timezone = result.timezone || 'UTC';
   document.querySelector('#site-name').textContent = state.settings.site_name;
@@ -184,8 +184,10 @@ export async function renderNewsPage() {
 }
 
 export async function renderFixturesPage() {
-  const { fixtures } = await loadPublicContent();
-  const teamsResult = state.user ? await api('/api/teams') : { teams: [] };
+  const [{ fixtures }, teamsResult] = await Promise.all([
+    loadPublicContent(),
+    state.user ? api('/api/teams') : { teams: [] }
+  ]);
   const teamNames = new Map(teamsResult.teams.map((team) => [team.id, team.name]));
   const upcoming = fixtures.filter((item) => (
     item.status === 'scheduled' && Date.parse(item.starts_at) >= Date.now()

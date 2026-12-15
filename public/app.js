@@ -1,6 +1,6 @@
 // Starts the browser app and selects the page matching the current URL.
 
-import { state, api, setMessage, formValues, runTask, setRefreshHandler } from './shared.js';
+import { state, api, prefetch, setMessage, formValues, runTask, setRefreshHandler } from './shared.js';
 import { configureHeader, loadSite, renderHome, renderNewsPage, renderFixturesPage, renderTeamsPage, renderCoachPage } from './content.js';
 import { renderAdmin } from './admin.js';
 
@@ -22,8 +22,32 @@ function selectCurrentPage() {
   return currentPath;
 }
 
+// Data each page needs, so it can start loading before the page is drawn.
+function pageData(path) {
+  if (path === '/' || path === '/news' || path === '/fixtures') {
+    const urls = ['/api/news', '/api/fixtures'];
+    if (path === '/fixtures' && state.user) urls.push('/api/teams');
+    return urls;
+  }
+  if (path === '/teams' && state.user) return ['/api/teams'];
+  return [];
+}
+
+let renderCount = 0;
+
 async function renderCurrentPage() {
   const currentPath = selectCurrentPage();
+  const thisRender = ++renderCount;
+  const busy = setTimeout(() => document.documentElement.classList.add('is-routing'), 120);
+  try {
+    await drawPage(currentPath);
+  } finally {
+    clearTimeout(busy);
+    if (thisRender === renderCount) document.documentElement.classList.remove('is-routing');
+  }
+}
+
+async function drawPage(currentPath) {
   const routeRenderers = {
     '/': renderHome,
     '/news': renderNewsPage,
@@ -96,17 +120,26 @@ function bindStaticForms() {
     });
   });
 
-  // Handle navigation link clicks for client-side routing
-  document.querySelectorAll('nav a[href], .account-links a[href]').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      const href = link.getAttribute('href');
-      if (href && href.startsWith('/') && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-        event.preventDefault();
-        window.history.pushState(null, '', href);
-        renderCurrentPage();
-      }
-    });
+  // Client-side routing for every internal link (menu, logo, hero buttons, "All news"...).
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.target || link.hasAttribute('download')) return;
+    const href = link.getAttribute('href');
+    if (!href.startsWith('/') || href.startsWith('//') || href.startsWith('/api/')) return;
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (href !== window.location.pathname) window.history.pushState(null, '', href);
+    window.scrollTo(0, 0);
+    renderCurrentPage();
   });
+
+  // Start loading a page's data as soon as the pointer rests on its link.
+  const warm = (event) => {
+    const link = event.target.closest?.('a[href^="/"]');
+    if (link) prefetch(...pageData(link.getAttribute('href')));
+  };
+  document.addEventListener('pointerover', warm, { passive: true });
+  document.addEventListener('focusin', warm);
 }
 
 async function start() {
@@ -117,6 +150,10 @@ async function start() {
   
   // Handle browser back/forward buttons
   window.addEventListener('popstate', renderCurrentPage);
+
+  // Load the session, site settings and this page's data at the same time.
+  const firstPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  prefetch('/api/site', ...pageData(firstPath));
   
   try {
     const auth = await api('/api/auth/me');

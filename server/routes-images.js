@@ -3,12 +3,19 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import multer from 'multer';
-import sharp from 'sharp';
 import { requireRoles } from './auth.js';
 import { InputError } from './data.js';
 import { findNews } from './routes-content.js';
 import { requireManagedTeam } from './permissions.js';
 import { getSettings, updateSettings } from './site-settings.js';
+import { createImageCache } from './cache.js';
+
+// Loaded on first upload only, so the server starts faster.
+let sharpModule;
+async function loadSharp() {
+  sharpModule ??= (await import('sharp')).default;
+  return sharpModule;
+}
 
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const upload = multer({
@@ -29,6 +36,7 @@ async function reencode(file) {
   }
 
   try {
+    const sharp = await loadSharp();
     const image = sharp(file.buffer, { limitInputPixels: 40000000 });
     const metadata = await image.metadata();
     if (!['jpeg', 'png', 'webp'].includes(metadata.format)) {
@@ -63,14 +71,20 @@ function requireImageName(name) {
 
 export function createImagesRouter({ db }) {
   const router = Router();
+  const imageCache = createImageCache();
 
   router.get('/:name', async (request, response) => {
     const name = request.params.name;
     requireImageName(name);
-    const image = await db.downloadMedia(name);
+    let image = imageCache.get(name);
+    if (!image) {
+      image = await db.downloadMedia(name);
+      imageCache.set(name, image);
+    }
+    // Every upload gets a new random name, so browsers can keep images for a year.
     response
       .type('image/webp')
-      .set('Cache-Control', 'public, max-age=3600')
+      .set('Cache-Control', 'public, max-age=31536000, immutable')
       .send(image);
   });
 

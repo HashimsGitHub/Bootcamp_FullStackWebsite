@@ -41,26 +41,52 @@ async function rosterFor(db, teamId) {
     .map((member) => ({ username: member.username, joined_at: member.joined_at }));
 }
 
+// Loads every team's roster with two queries in total, instead of two per team.
+async function rostersFor(db, teamIds) {
+  const rosters = new Map(teamIds.map((id) => [id, []]));
+  if (!teamIds.length) return rosters;
+
+  const memberships = rowsFrom(await db.select('team_members', [
+    'team_id',
+    'username',
+    'joined_at'
+  ], { team_id: { in: teamIds } }, { orderBy: 'joined_at', order: 'asc', limit: 1000 }));
+  if (!memberships.length) return rosters;
+
+  const usernames = [...new Set(memberships.map((member) => member.username))];
+  const users = rowsFrom(await db.select('users', ['username'], {
+    username: { in: usernames },
+    role: 'player'
+  }, { limit: 1000 }));
+  const playerNames = new Set(users.map((user) => user.username));
+
+  for (const member of memberships) {
+    if (playerNames.has(member.username)) {
+      rosters.get(member.team_id)?.push({ username: member.username, joined_at: member.joined_at });
+    }
+  }
+  return rosters;
+}
+
 function membershipId(teamId, username) {
   return `${teamId}:${username}`;
 }
 
-export function createTeamsRouter({ db }) {
+export function createTeamsRouter({ db, cache, ttl }) {
   const router = Router();
 
   router.get('/', requireUser, async (request, response) => {
-    const teams = rowsFrom(await db.select('teams', [
-      'id',
-      'name',
-      'description',
-      'coach_username',
-      'image_name'
-    ], {}, { orderBy: 'name', order: 'asc', limit: 1000 }));
-
-    const result = await Promise.all(teams.map(async (team) => ({
-      ...team,
-      roster: await rosterFor(db, team.id)
-    })));
+    const result = await cache.get('teams', ttl, async () => {
+      const teams = rowsFrom(await db.select('teams', [
+        'id',
+        'name',
+        'description',
+        'coach_username',
+        'image_name'
+      ], {}, { orderBy: 'name', order: 'asc', limit: 1000 }));
+      const rosters = await rostersFor(db, teams.map((team) => team.id));
+      return teams.map((team) => ({ ...team, roster: rosters.get(team.id) || [] }));
+    });
     response.json({ teams: result });
   });
 

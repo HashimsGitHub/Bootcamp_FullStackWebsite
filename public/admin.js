@@ -1,6 +1,6 @@
 // Builds the administrator tabs using the shared, server-checked APIs.
 
-import { state, api, makeElement, addField, addButton, formValues, setMessage, runTask } from './shared.js';
+import { state, api, makeElement, addField, addButton, formValues, formatDate, setMessage, runTask } from './shared.js';
 import { refreshTeams, buildTeamEditor, buildFixtureForm, buildNewsForm, newsEditor, addImageUpload, loadSite } from './content.js';
 
 async function renderAdminUsers(panel) {
@@ -254,10 +254,9 @@ async function renderAdminPlayers(panel) {
 }
 
 async function renderAdminFixtures(panel) {
-  const teams = await refreshTeams();
+  const [teams, result] = await Promise.all([refreshTeams(), api('/api/fixtures')]);
   panel.append(makeElement('h2', 'Create a fixture or event'));
   panel.append(buildFixtureForm(teams));
-  const result = await api('/api/fixtures');
   for (const fixture of result.fixtures) {
     const card = makeElement('article', undefined, 'admin-card');
     card.append(buildFixtureForm(teams, fixture));
@@ -331,7 +330,7 @@ async function renderAdminSettings(panel) {
     await runTask(async () => {
       await api('/api/admin/settings', { method: 'PUT', body: formValues(form) });
       setMessage('Site settings saved. Theme updated.');
-      await loadSite();
+      await loadSite({ fresh: true });
     });
   });
   panel.append(form);
