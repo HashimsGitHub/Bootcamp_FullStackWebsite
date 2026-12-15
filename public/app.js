@@ -86,10 +86,10 @@ function bindStaticForms() {
   });
 
   // Handle navigation link clicks for client-side routing
-  document.querySelectorAll('nav a[href]').forEach((link) => {
+  document.querySelectorAll('nav a[href], .account-links a[href]').forEach((link) => {
     link.addEventListener('click', (event) => {
       const href = link.getAttribute('href');
-      if (href && href.startsWith('/')) {
+      if (href && href.startsWith('/') && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
         event.preventDefault();
         window.history.pushState(null, '', href);
         renderCurrentPage();

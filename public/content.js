@@ -98,8 +98,6 @@ export async function loadSite() {
     // Apply new theme
     document.documentElement.dataset.sport = newSport;
     
-    // Wait for theme transition to complete
-    await new Promise(resolve => setTimeout(resolve, 900));
   } else {
     document.documentElement.dataset.sport = newSport;
   }
