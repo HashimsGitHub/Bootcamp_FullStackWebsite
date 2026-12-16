@@ -26,7 +26,7 @@ Fixtures, results, news, teams and rosters for any school or community sport —
 - **Teams** — Nickname-only rosters; players join and leave themselves; coaches and admins manage membership.
 - **Coach dashboard** — Create teams, add fixtures/training/events, record scores, publish news with images.
 - **Admin panel** — Users and roles, password resets, all teams, players, fixtures, news, and Site settings.
-- **Twelve sport themes** — soccer, cricket, American football, tennis, basketball, volleyball and swimming ship with their own hero photo; rugby, AFL, hockey, netball and baseball use the generic stadium image until you drop in your own. Type the sport name in Site settings and the theme switches.
+- **Twelve sport themes, each with its own cinematic hero image** — soccer, cricket, American football, tennis, basketball, volleyball, swimming, rugby, AFL, hockey, netball and baseball, plus a generic stadium look for any other sport. Type the sport name in Site settings and the theme switches.
 - **Progressive Web App** — Web manifest generated from your Site settings, "Install app" button, service worker that keeps public pages readable offline, home-screen icons.
 
 ## Try the live demo

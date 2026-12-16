@@ -114,7 +114,7 @@ Images: stored in EasyDB media under random names, streamed via `/api/images/:na
 ### 3.5 Add or change a sport theme
 
 1. `public/styles.css` §1: copy a `:root[data-sport="…"]` block, set `--hero-image` and `--sport-icon`.
-2. Put `hero.jpg` in `public/images/sports/<sport>/` (no people, no names). Missing images fall back to the generic stadium photo.
+2. Put `hero.jpg` in `public/images/sports/<sport>/` (no people, no names). Match the existing set: **1344×768 JPEG (7:4), ~100–200 KB**, night-time empty floodlit venue, low ground-level centred camera, one piece of equipment in the foreground, cool blue/teal grading. Missing images fall back to the generic stadium photo.
 3. `public/content.js` `sportKey()`: map the sport names the admin might type to the new key.
 4. Optional: add labels in `public/match-widgets.js` `LABELS` (e.g. "Next meet").
 The admin switches themes by typing the sport name in **Admin → Site settings**; no code change is needed for existing themes.
