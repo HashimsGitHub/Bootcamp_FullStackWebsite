@@ -1,161 +1,144 @@
-# Community Sports Club — a full-stack club website you can own in an afternoon
+<div align="center">
 
-**Live demo:** <https://community-sports-club.vercel.app/>
+<img src="public/images/sports/generic/hero.jpg" alt="An empty floodlit stadium at night" width="100%">
 
-Fixtures, results, news, teams and rosters for any school or community sport — cricket, football, basketball, swimming, tennis, netball and more. Installable on phones, tablets and laptops. Built with plain HTML, CSS and JavaScript on the front end and Express + [EasyDB](https://easy-db.cloud) on the back end, so a first-year student can read every line and an AI coding agent can safely extend it.
+# 🏆 Community Sports Club
 
-> Fork it, add your EasyDB key, run one seed command, deploy to Vercel. Your club is online.
+### Your club. Your sport. Your website — live in an afternoon.
 
-## Why clubs and classrooms pick this
+**[👉 See the live demo](https://community-sports-club.vercel.app/)**
 
-| You get | Why it matters |
+Fixtures, results, news and teams for any school or community club,<br>
+on every phone, tablet and laptop. Free to host, safe for students, and yours to change.
+
+</div>
+
+---
+
+## ✨ Why you'll love it
+
+📱 **Works on every screen.** Players check the next match on their phone at the ground. Coaches post results from a tablet. Admins run the club from a laptop. You can even **install it like an app** on your home screen.
+
+🎨 **Make it yours without code.** Type your club's name, pick your sport and colour, upload your logo, and the whole site changes to match.
+
+⏱️ **Match day is exciting.** A big "next match" countdown, the latest score on the home page, and news with pictures.
+
+👥 **Everyone has a role.** Players join teams. Coaches look after their own teams, fixtures and news. Admins look after the whole club.
+
+🛡️ **Safe for young people.** Nicknames only. No real names, emails, phone numbers, chat, adverts or tracking. Photos are cleaned before they are shown.
+
+💸 **Free to run.** Hosted for free on Vercel and powered by EasyDB. No servers to look after.
+
+🤖 **Built to grow with AI.** It comes with a guide for AI coding agents, so you can ask for new features in plain English.
+
+---
+
+## 🏟️ Pick your sport
+
+Choose a sport in **Site settings** and the site changes to that sport's look straight away. Each sport has its own night-time stadium image:
+
+<table>
+  <tr>
+    <td align="center"><img src="public/images/sports/soccer/hero.jpg" alt="Football pitch" width="260"><br><b>⚽ Football / Soccer</b></td>
+    <td align="center"><img src="public/images/sports/cricket/hero.jpg" alt="Cricket pitch" width="260"><br><b>🏏 Cricket</b></td>
+    <td align="center"><img src="public/images/sports/basketball/hero.jpg" alt="Basketball court" width="260"><br><b>🏀 Basketball</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="public/images/sports/netball/hero.jpg" alt="Netball court" width="260"><br><b>🥅 Netball</b></td>
+    <td align="center"><img src="public/images/sports/rugby/hero.jpg" alt="Rugby pitch" width="260"><br><b>🏉 Rugby</b></td>
+    <td align="center"><img src="public/images/sports/afl/hero.jpg" alt="AFL oval" width="260"><br><b>🏉 AFL / Aussie Rules</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="public/images/sports/hockey/hero.jpg" alt="Hockey turf" width="260"><br><b>🏑 Hockey</b></td>
+    <td align="center"><img src="public/images/sports/tennis/hero.jpg" alt="Tennis court" width="260"><br><b>🎾 Tennis</b></td>
+    <td align="center"><img src="public/images/sports/volleyball/hero.jpg" alt="Volleyball court" width="260"><br><b>🏐 Volleyball</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="public/images/sports/swimming/hero.jpg" alt="Swimming pool" width="260"><br><b>🏊 Swimming</b></td>
+    <td align="center"><img src="public/images/sports/baseball/hero.jpg" alt="Baseball diamond" width="260"><br><b>⚾ Baseball / Softball</b></td>
+    <td align="center"><img src="public/images/sports/nfl/hero.jpg" alt="American football field" width="260"><br><b>🏈 American Football</b></td>
+  </tr>
+</table>
+
+Playing chess, table tennis, athletics or something else? Type its name and you'll get the classic stadium look. Or upload your own club photo.
+
+---
+
+## 🙋 Who does what
+
+| | What they can do |
 | --- | --- |
-| **Works everywhere** — responsive layout plus a Progressive Web App (installable, offline-readable public pages) | Players check the next fixture from a phone at the ground; coaches update results from a tablet; admins manage the club from a laptop. |
-| **Your sport, your brand — no code** | Admins change the name, sport, tagline, colour, logo and hero image from the browser. The theme, hero photo and app icon colour follow automatically. |
-| **Safe by design** | Nicknames only. No real names, emails, phone numbers, addresses, birthdays, locations, chat, comments, payments, adverts, analytics, tracking or third-party scripts. Uploads are resized and stripped of hidden metadata. |
-| **Three real roles, enforced on the server** | Players join teams. Coaches own their teams, fixtures and news. Admins run the club. Hiding a button is never the security boundary. |
-| **Secrets never reach the browser** | Only the server talks to EasyDB. The API key lives in environment variables and nowhere else. |
-| **Fast on cheap hosting** | Short-lived server and browser caches, prefetching on hover, instant client-side navigation, lazy images. Runs on Vercel's free tier. |
-| **Tested without touching your data** | `npm test` runs 16 permission, caching, seed and PWA tests against an in-memory fake EasyDB. |
-| **Agent-ready** | Ships with `SKILL.md` files that teach GitHub Copilot or any AI coding agent the project's rules, so students can add features without breaking safety. |
+| 👀 **Visitors** | Read news, see upcoming matches and results. |
+| 🏃 **Players** | Sign up with a nickname and the class code, then join or leave teams. |
+| 📋 **Coaches** | Create teams, add matches and training, post scores and news. |
+| 🔑 **Admins** | Look after everyone and everything, and change the club's look. |
 
-## What is inside
+---
 
-- **Public pages** — Home with hero, latest-result strip and next-match countdown; News; Fixtures and results; Privacy.
-- **Accounts** — Registration with a class join code, login, forced password change for temporary passwords, rate-limited sign-in.
-- **Teams** — Nickname-only rosters; players join and leave themselves; coaches and admins manage membership.
-- **Coach dashboard** — Create teams, add fixtures/training/events, record scores, publish news with images.
-- **Admin panel** — Users and roles, password resets, all teams, players, fixtures, news, and Site settings.
-- **Twelve sport themes, each with its own cinematic hero image** — soccer, cricket, American football, tennis, basketball, volleyball, swimming, rugby, AFL, hockey, netball and baseball, plus a generic stadium look for any other sport. Type the sport name in Site settings and the theme switches.
-- **Progressive Web App** — Web manifest generated from your Site settings, "Install app" button, service worker that keeps public pages readable offline, home-screen icons.
+## 🚀 Get your own club website in 4 steps
 
-## Try the live demo
+You don't need to be a programmer. An AI coding agent such as GitHub Copilot can do the technical parts for you.
 
-Open <https://community-sports-club.vercel.app/> on your phone and your laptop. Browse the home page, news and fixtures as a visitor. On a phone, use your browser's **Add to Home Screen** (or the **Install app** button where supported) to see it run as an app. Registration needs the class join code, which the demo's teacher shares privately.
+**1. Make your copy.** Click **Fork** at the top of this page to copy the project to your own GitHub account.
 
-## Quick start (local)
+**2. Get your free database key.** Sign in at **[EasyDB with GitHub](https://easy-db.cloud/api/v1/auth/github/login)** and keep the key it shows you somewhere private. It's like a password, so never share it or post it anywhere.
 
-Requirements: **Node.js 24+**, npm, and your own registered **EasyDB API key**.
+**3. Ask your AI agent to set it up.** Open your copy in GitHub Codespaces or VS Code with Copilot, and paste this:
 
-1. **Get an EasyDB key.** Sign in with GitHub at <https://easy-db.cloud/api/v1/auth/github/login> and copy the key when it is shown. It is a private credential — keep it only in `.env`. Each student uses their own key and tenant; never use the shared `demo_store` sandbox for accounts.
+> *Using the community-sports-site skill, set up this project for me and deploy it to my own Vercel account. Ask me for anything you need, like my EasyDB key, a join code for my class and an admin password.*
 
-2. **Install and configure.**
+**4. Make it your club.** Open your new website address, sign in as admin, go to **Admin → Site settings** and choose your club name, sport, colours, logo and photo. Then share the join code with your players. 🎉
 
-   ```sh
-   npm install
-   cp .env.example .env
-   ```
+> 🧑‍🏫 **Teachers:** each student should use their **own** EasyDB key and their **own** Vercel account. Please don't share one key across a class.
 
-   Fill in every value in `.env`:
+---
 
-   ```dotenv
-   EASYDB_API_KEY=your_registered_key
-   EASYDB_BASE_URL=https://easy-db.cloud
-   SESSION_SECRET=your_private_random_secret
-   JOIN_CODE=your_class_join_code
-   SITE_TIMEZONE=UTC
-   ADMIN_USERNAME=admin
-   ADMIN_PASSWORD=your_strong_admin_password
-   ```
+## 💡 Ideas to make it even better
 
-   Generate a session secret:
+Ask your AI agent for new features in plain English. Here are some to try:
 
-   ```sh
-   node --input-type=module -e "import { randomBytes } from 'node:crypto'; console.log(randomBytes(32).toString('hex'))"
-   ```
+- *"Add a Sponsors page that the admin can edit."*
+- *"Add a league table that works out points from match results."*
+- *"Add a 'Player of the Match' to each result."*
+- *"Add a Badminton theme with a new stadium image like the others."*
+- *"Add a photo gallery page for club equipment and grounds."*
+- *"Show a training calendar for each team."*
 
-3. **Seed and run.**
+The agent follows the project's safety rules, so new features stay safe for students.
 
-   ```sh
-   npm run seed   # creates the 5 tables, default settings and the first admin (safe to re-run)
-   npm start      # http://localhost:3000
-   ```
+---
 
-   Sign in with `ADMIN_USERNAME` / `ADMIN_PASSWORD`, open **Admin → Site settings**, and make it your club. To reset the admin password to the value in `.env`: `npm run seed -- --reset-admin` (this signs out existing sessions).
+## 🛡️ Our safety promise
 
-## Deploy your own copy to Vercel
+- **Nicknames only.** Never real names, emails, phone numbers, addresses, birthdays or schools.
+- **No chat, comments, adverts, payments or tracking.**
+- **Photos are cleaned.** Hidden details such as location are removed from uploads. Use pictures of logos, equipment or grounds, never people.
+- **Only coaches and admins can post.** Every permission is checked by the server, not just hidden in the browser.
+- **Your secret keys stay secret.** They are never sent to anyone's browser.
 
-1. Fork or import this repository into Vercel. Framework preset: **Express**. Vercel picks a Node.js version compatible with `package.json` (24+).
-2. In **Project → Settings → Environment Variables**, add every variable from `.env.example` for each environment. Use private, unique values. Never commit `.env`.
-3. Run `npm run seed` **locally** with the same EasyDB credentials before the first deploy — deploying does not run the seed.
-4. Deploy, then check `/api/health`, `/manifest.webmanifest`, `/login` and `/register` on your new URL. Redeploy after changing environment variables.
+Read the full list of what is stored on the site's **Privacy** page.
 
-Notes for production: changing `ADMIN_PASSWORD` in Vercel does not change an existing admin's password (use the site or the seed reset). Use separate EasyDB credentials for preview deployments. Login/registration rate limits are per function instance; add Vercel Firewall rules or a shared limiter before relying on them. Set the function region near your EasyDB region for the fastest responses.
+---
 
-## Make it your sport (no code required)
+## ❓ Questions
 
-1. Sign in as admin → **Admin → Site settings**.
-2. Set site name, sport name, tagline, about text, contact note and primary colour. The primary colour should be dark enough for white text.
-3. Upload a logo and hero image (JPEG/PNG/WebP up to 2 MB; resized to ≤1600 px and re-encoded). Use logos, equipment, grounds or drawings — never people or names.
-4. Create teams, assign coaches, add fixtures, publish news.
+**Does it cost anything?** No. The free plans of Vercel and EasyDB are enough for a school or community club.
 
-Want a different app icon? Edit `scripts/make-icons.js` (or set `ICON_COLOUR`) and run `npm run icons`.
+**Can I use it on my phone like an app?** Yes. Open the site and choose **Add to Home Screen** (or tap **Install app** when it appears). The news and fixtures you've already seen still open when you're offline.
 
-## Build on it with an AI coding agent
+**Can I change the sport later?** Yes, any time, in **Admin → Site settings**.
 
-This repository ships agent skills in [`.github/skills/`](.github/skills/):
+**I'm stuck. What now?** Ask your AI agent: *"Using the community-sports-site skill, help me fix this:"* and paste the message you see.
 
-- [`community-sports-site/SKILL.md`](.github/skills/community-sports-site/SKILL.md) — how the project is structured, the safety rules every change must keep, step-by-step recipes for adding pages, fields, tables, admin tabs, sport themes and PWA assets, how to test, and how to deploy to **your own** Vercel project.
-- [`easydb/SKILL.md`](.github/skills/easydb/SKILL.md) — the EasyDB REST API reference.
+---
 
-GitHub Copilot discovers these automatically. For other agents, paste the skill file into your first prompt. Example prompts that work well:
+<div align="center">
 
-- "Add a Sponsors page that admins can edit, following the project skill."
-- "Add a `location_note` field to fixtures and show it on the Fixtures page."
-- "Add a 'badminton' sport theme with a new hero image."
-- "Deploy this to my own Vercel project and walk me through the environment variables."
+### 🛠️ For builders and AI agents
 
-## Roles at a glance
+All the technical details (setup, how it's built, testing and deploying to Vercel) are in the agent guide:<br>
+**[.github/skills/community-sports-site/SKILL.md](.github/skills/community-sports-site/SKILL.md)**
 
-| Role | Can |
-| --- | --- |
-| Visitor | Read home, news, fixtures, results and privacy. |
-| Player | Everything above, plus see teams and rosters, join or leave teams. |
-| Coach | Everything above, plus manage their own teams, members, fixtures and news. |
-| Admin | Everything, plus users, roles, password resets, all content and Site settings. |
+Made for bootcamps, classrooms and community clubs. **Go team!** 🙌
 
-Every permission is checked on the server.
-
-## Privacy and safety
-
-See `/privacy` on the site for the exact list of stored data. Accounts store a nickname and a password hash. Rosters show nicknames only. Registration always creates a player and requires the join code. All data-changing requests carry a custom safety header; sessions use a signed, HttpOnly, SameSite=Lax cookie (Secure in production). Passwords and request bodies are never logged. The service worker caches only public pages and public data — never the signed-in user or rosters.
-
-## Tests
-
-```sh
-npm test
-```
-
-Uses `node:test` and an in-memory fake EasyDB. Nothing reads `.env` or contacts EasyDB. Covers visitor/player/coach restrictions, registration role handling, duplicate usernames, password reset sessions, the last-admin rule, cache freshness, seed idempotency and the PWA manifest.
-
-## Project layout
-
-```text
-server.js                   Start the Express server
-server/app.js               Build the app: sessions, safety header, routes, manifest, static files
-server/easydb.js            The only module that calls EasyDB
-server/cache.js             Short-lived read cache, cleared on every write
-server/routes-*.js          Auth, teams, content (news/fixtures), admin, images
-server/site-settings.js     Editable Site settings document and defaults
-scripts/seed.js             Create tables, settings and the initial admin
-scripts/make-icons.js       Generate the PWA icons (npm run icons)
-public/index.html           All pages and forms (one HTML file, client-side routing)
-public/styles.css           Stadium theme, sport packs, responsive and PWA styles
-public/app.js               Startup, routing, forms, service worker registration
-public/shared.js            API client with GET cache, state, safe DOM helpers
-public/content.js           Public pages and coach dashboard
-public/admin.js             Admin panel tabs
-public/match-widgets.js     Latest-result strip and next-match countdown
-public/sw.js                Service worker (offline public pages, image cache)
-public/icons/               App icons (generated)
-public/images/sports/       Hero images per sport theme
-test/                       Permission, performance, PWA and seed tests
-test-support/               In-memory fake EasyDB
-.github/skills/             Skills for AI coding agents
-vercel.json                 SPA rewrites and cache headers
-PERFORMANCE.md              Notes on the caching and speed work
-```
-
-## Credits
-
-Built for bootcamp and classroom use. Hero images live in `public/images/sports/`; replace them with your own club photos (no people, no names) from Site settings.
+</div>

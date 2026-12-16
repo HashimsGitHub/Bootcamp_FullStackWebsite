@@ -1,6 +1,6 @@
 ---
 name: community-sports-site
-description: Use when a student asks an AI coding agent to understand, enhance, add features to, test, re-theme, or deploy this Community Sports Club website (Express + EasyDB + plain HTML/CSS/JS, PWA, Vercel). Covers the architecture, the non-negotiable safety rules, step-by-step recipes for common features, the test harness, and deploying to the student's own Vercel project.
+description: Use when a student asks an AI coding agent to set up, understand, enhance, add features to, test, re-theme, or deploy this Community Sports Club website to their own Vercel account (Express + EasyDB + plain HTML/CSS/JS, PWA). Covers a guided setup-and-deploy walkthrough, the architecture, the non-negotiable safety rules, step-by-step recipes for common features, the test harness, and Vercel deployment by dashboard or CLI.
 ---
 
 # Community Sports Club — agent guide
@@ -8,6 +8,28 @@ description: Use when a student asks an AI coding agent to understand, enhance, 
 Live reference deployment: <https://community-sports-club.vercel.app/>
 
 This is a classroom full-stack project. Students fork it, make it their own club, extend it with an AI agent, and deploy it to **their own** Vercel project with **their own** EasyDB key. Keep every change readable by a beginner: plain JavaScript (ES modules), no frameworks, no build step, no new runtime dependencies unless the task truly needs one.
+
+The README is written for non-technical students and links here for every technical detail. When you add a feature that students will see, add one plain-English line to the README "Why you'll love it" or "Ideas" sections if it fits; keep commands, file paths and jargon in this file, not the README.
+
+## 0. Guided setup and deploy (follow this when a student says "set it up and deploy it for me")
+
+Talk to the student in plain, friendly language. Do one step at a time and confirm each one works before moving on.
+
+1. **Check the copy.** Confirm the workspace is the student's own fork (`git remote -v` should show their GitHub username, not the teacher's). If not, ask them to click **Fork** on GitHub and open their fork.
+2. **Install.** `npm install` (Node.js 24+ required: `node -v`).
+3. **Collect values.** Ask the student for these, and **never print or repeat secrets back**:
+   - `EASYDB_API_KEY`: they get it from <https://easy-db.cloud/api/v1/auth/github/login>. You cannot create it. Ask them to paste it into `.env` themselves, or into the secure prompt if the tool offers one.
+   - `JOIN_CODE`: a word they will share with their players in person.
+   - `ADMIN_USERNAME`: 3–20 lowercase letters, numbers or `_` (default `admin`).
+   - `ADMIN_PASSWORD`: 8+ characters, at most 72 bytes.
+   - `SITE_TIMEZONE`: an IANA zone such as `Australia/Brisbane`, `Europe/London` or `UTC`.
+   Generate `SESSION_SECRET` yourself (see §5). Keep `EASYDB_BASE_URL=https://easy-db.cloud`.
+4. **Write `.env`.** Run `cp .env.example .env` and fill it in. Confirm `.env` is git-ignored (`git check-ignore .env`).
+5. **Seed.** Run `npm run seed`. It should say the initial administrator was created, or that existing data was kept.
+6. **Test locally.** Run `npm test` (all pass, no network). Then `npm start`, open <http://localhost:3000>, and check that the student can sign in as admin.
+7. **Deploy to their own Vercel account.** Follow §7, using either the dashboard or the CLI. The Vercel project must belong to the **student**.
+8. **Verify live.** Check `/api/health` → `{"status":"ok"}`, `/manifest.webmanifest`, `/login`, and a deep link like `/fixtures`.
+9. **Hand over.** Give the student their live URL. Tell them to sign in, open **Admin → Site settings** to brand the club, share the join code privately with players, and use **Add to Home Screen** on their phone.
 
 ## 1. Rules that must never be broken
 
@@ -143,15 +165,41 @@ Add a default to `DEFAULT_SETTINGS` in `server/site-settings.js`, validate it in
 
 ## 5. Local setup for a student
 
+Requirements: Node.js 24+, npm, and the student's own registered EasyDB API key. Never use the shared `demo_store` sandbox for accounts or private data.
+
 ```sh
 npm install
-cp .env.example .env     # fill in all 7 values; see README for the SESSION_SECRET command
-npm run seed             # creates tables, settings, first admin (idempotent)
+cp .env.example .env     # fill in all 7 values (below)
+npm run seed             # creates 5 tables, default settings, first admin (safe to re-run)
 npm start                # http://localhost:3000
-npm test                 # 16 tests, no network
+npm test                 # all tests, in-memory fake EasyDB, no network
 ```
 
-`readConfig()` fails fast with a readable message when a value is missing or still a placeholder. The student's EasyDB key comes from <https://easy-db.cloud/api/v1/auth/github/login>; an agent cannot create it — ask the student to paste it into `.env` themselves.
+`.env` values:
+
+```dotenv
+EASYDB_API_KEY=your_registered_key
+EASYDB_BASE_URL=https://easy-db.cloud
+SESSION_SECRET=64_hex_chars_from_the_command_below
+JOIN_CODE=your_class_join_code
+SITE_TIMEZONE=UTC
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=your_strong_admin_password
+```
+
+Generate the session secret:
+
+```sh
+node --input-type=module -e "import { randomBytes } from 'node:crypto'; console.log(randomBytes(32).toString('hex'))"
+```
+
+`readConfig()` fails fast with a readable message when a value is missing or still a placeholder. The student's EasyDB key comes from <https://easy-db.cloud/api/v1/auth/github/login>. An agent cannot create it, so ask the student to paste it into `.env` themselves.
+
+- `npm run seed -- --reset-admin` resets the seeded admin's password to `ADMIN_PASSWORD` and signs out existing sessions.
+- Admin-created accounts get a temporary password that must be changed at first login.
+- Uploads: JPEG/PNG/WebP up to 2 MB, resized to at most 1600 px and re-encoded (metadata stripped). Pictures must not show people or names.
+- The primary colour must be dark enough for white text.
+- App icons: edit `scripts/make-icons.js` (or set `ICON_COLOUR=#hex`) and run `npm run icons`.
 
 ## 6. Writing a test
 
@@ -188,6 +236,8 @@ Use `bcrypt` cost 4 in tests. Seed documents with `db.documents.set('site', [{ _
 
 ## 7. Deploy to the student's own Vercel project
 
+### 7a. Deploy with the Vercel dashboard
+
 1. **Fork** the repository to the student's GitHub account (or push a copy). Each student deploys their own fork; never deploy to the teacher's project.
 2. **Seed first, locally**: with the student's `.env`, run `npm run seed`. Deploying never runs the seed.
 3. **Import into Vercel**: <https://vercel.com/new> → pick the fork → Framework preset **Express** → root directory `./`. No build command or output directory is needed.
@@ -197,7 +247,28 @@ Use `bcrypt` cost 4 in tests. Seed documents with `db.documents.set('site', [{ _
 7. **After changes**: push to GitHub; Vercel redeploys. Changing environment variables needs a redeploy. New page paths need a `vercel.json` rewrite (§3.1). New shell files need an `APP_SHELL` entry and `CACHE_VERSION` bump (§3.8).
 8. **Custom domain** (optional): Project → Settings → Domains.
 
-Using the Vercel CLI instead: `npx vercel` (preview) / `npx vercel --prod`, then `npx vercel env add <NAME>` for each variable.
+### 7b. Deploy with the Vercel CLI (good from Codespaces)
+
+```sh
+npx vercel login                     # the student signs in to THEIR account in the browser
+npx vercel link                      # create/link a project under the student's account
+# Add each variable from .env without echoing secrets to the terminal:
+for name in EASYDB_API_KEY EASYDB_BASE_URL SESSION_SECRET JOIN_CODE SITE_TIMEZONE ADMIN_USERNAME ADMIN_PASSWORD; do
+  value=$(grep "^${name}=" .env | cut -d= -f2-)
+  printf '%s' "$value" | npx vercel env add "$name" production
+done
+npx vercel --prod                    # deploy; prints the live URL
+```
+
+Connect the project to the student's GitHub fork (Project → Settings → Git) so every push to `main` redeploys automatically.
+
+### 7c. Production notes
+
+- Changing `ADMIN_PASSWORD` in Vercel does **not** change an existing admin's password. Change it in the site, or run `npm run seed -- --reset-admin` locally with the production values.
+- Use separate EasyDB credentials for Preview deployments if they must not touch production data.
+- Login and registration rate limits are in memory and per function instance. Add Vercel Firewall rules before relying on them for real protection.
+- Set the Vercel function region close to the EasyDB region for the fastest pages.
+- Each Vercel instance has its own 20 s read cache, so a change can take up to 20 s to show on another device.
 
 ## 8. Troubleshooting
 
