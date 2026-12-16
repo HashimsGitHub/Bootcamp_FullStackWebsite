@@ -1688,3 +1688,163 @@ html.is-routing::after {
     opacity: 0;
   }
 }
+
+/* ---------- 18. Phones, tablets and the installed app ---------- */
+
+/* Dynamic viewport units ignore the browser chrome that slides in and out on phones. */
+@supports (height: 100dvh) {
+  body {
+    min-height: 100dvh;
+  }
+
+  .hero {
+    min-height: min(92dvh, 56rem);
+  }
+}
+
+/* Keep content clear of notches and rounded corners (viewport-fit=cover). */
+.site-header {
+  padding-top: calc(1.1rem + env(safe-area-inset-top));
+  padding-left: calc(var(--gutter) + env(safe-area-inset-left));
+  padding-right: calc(var(--gutter) + env(safe-area-inset-right));
+}
+
+footer {
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.message:not(:empty) {
+  top: calc(5.5rem + env(safe-area-inset-top));
+  right: calc(1rem + env(safe-area-inset-right));
+}
+
+input,
+textarea,
+select {
+  min-width: 0;
+}
+
+/* Prevent overflow from long team names, opponents and user-typed text. */
+.card,
+.stack > *,
+.form-card,
+.member-row,
+td,
+th {
+  overflow-wrap: anywhere;
+}
+
+.install-button {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+/* Fingers need bigger targets than mouse pointers. */
+@media (pointer: coarse) {
+  button,
+  .btn,
+  nav a,
+  .account-links a,
+  .tabs button,
+  .section-link,
+  .more {
+    min-height: 44px;
+  }
+
+  input,
+  select,
+  textarea {
+    min-height: 44px;
+  }
+
+  .link-button {
+    min-height: 44px;
+    padding-inline: 0.75rem;
+  }
+
+  .member-row {
+    padding-block: 0.4rem;
+  }
+}
+
+/* Tablets: two comfortable columns and a shorter hero. */
+@media (min-width: 561px) and (max-width: 960px) {
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero {
+    min-height: min(70vh, 40rem);
+  }
+
+  .countdown {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Phones: one column, full-width actions, stacked rows. */
+@media (max-width: 560px) {
+  main {
+    width: calc(100% - 1.5rem);
+    margin-bottom: 3rem;
+  }
+
+  section {
+    margin-block: 2.25rem;
+  }
+
+  .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-card {
+    max-width: none;
+  }
+
+  .form-card button,
+  .button-row button,
+  .button-row .btn {
+    width: 100%;
+  }
+
+  .hero-actions {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .member-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .message:not(:empty) {
+    top: auto;
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    left: 0.75rem;
+    max-width: none;
+  }
+
+  .countdown {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .account-links {
+    justify-content: space-between;
+  }
+}
+
+/* Installed (standalone) app: no browser bar, so give the header a little more room. */
+@media (display-mode: standalone) {
+  .site-header {
+    padding-top: calc(1.35rem + env(safe-area-inset-top));
+  }
+
+  .install-button {
+    display: none !important;
+  }
+}

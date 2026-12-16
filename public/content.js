@@ -105,12 +105,14 @@ export async function loadSite({ fresh = false } = {}) {
   // Brand colour safety: only set if valid CSS colour
   if (CSS.supports('color', state.settings.primary_colour)) {
     document.documentElement.style.setProperty('--primary', state.settings.primary_colour);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', state.settings.primary_colour);
   }
   
   const heroImage = document.querySelector('#hero-image');
   setImage(heroImage, state.settings.hero_image_name, `${state.settings.site_name} grounds`);
   document.querySelector('#hero-placeholder').hidden = Boolean(state.settings.hero_image_name);
   document.title = state.settings.site_name;
+  document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', state.settings.site_name);
   configureHeader();
 }
 

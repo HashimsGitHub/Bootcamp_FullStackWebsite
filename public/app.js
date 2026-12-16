@@ -178,10 +178,46 @@ function bindStaticForms() {
   document.addEventListener('focusin', warm);
 }
 
+function setupInstallableApp() {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
+    });
+  }
+
+  // Browsers that support a custom install prompt reveal the "Install app" button.
+  const installButton = document.querySelector('#install-button');
+  let installPrompt = null;
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+  installButton.addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installButton.hidden = true;
+    await installPrompt.prompt();
+    installPrompt = null;
+  });
+  window.addEventListener('appinstalled', () => {
+    installButton.hidden = true;
+    setMessage('The app is installed. Open it from your home screen or app list.');
+  });
+
+  const showOffline = () => setMessage('You are offline. Showing saved pages until you reconnect.', true);
+  window.addEventListener('offline', showOffline);
+  window.addEventListener('online', () => {
+    setMessage('Back online.');
+    renderCurrentPage();
+  });
+  if (navigator.onLine === false) showOffline();
+}
+
 async function start() {
   selectCurrentPage();
   setupMobileMenu();
   bindStaticForms();
+  setupInstallableApp();
   const loadingProgress = document.querySelector('#site-loading-progress');
   let redirecting = false;
   

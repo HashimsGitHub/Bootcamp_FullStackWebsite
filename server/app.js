@@ -14,7 +14,7 @@ import { createContentRouter } from './routes-content.js';
 import { createImagesRouter } from './routes-images.js';
 import { createTeamsRouter } from './routes-teams.js';
 import { createCache, withWriteInvalidation } from './cache.js';
-import { getSettings } from './site-settings.js';
+import { getSettings, DEFAULT_SETTINGS } from './site-settings.js';
 
 const publicDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
 const CHANGE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -22,6 +22,46 @@ const CHANGE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const PUBLIC_READS = /^\/(?:health|site|news|fixtures|images\/[^/]+)$/;
 const READ_CACHE_MS = 20 * 1000;
 const SPORT_IMAGE_MAX_AGE = 7 * 24 * 60 * 60;
+const MANIFEST_MAX_AGE = 5 * 60;
+const DEFAULT_THEME_COLOUR = '#0d0f13';
+const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
+const SHORT_NAME_LENGTH = 12;
+
+// Home-screen labels are short, so keep whole words that fit under the icon.
+function shortName(name) {
+  if (name.length <= SHORT_NAME_LENGTH) return name;
+  let result = '';
+  for (const word of name.split(/\s+/)) {
+    const next = result ? `${result} ${word}` : word;
+    if (next.length > SHORT_NAME_LENGTH) break;
+    result = next;
+  }
+  return result || name.slice(0, SHORT_NAME_LENGTH);
+}
+
+export function buildManifest(settings) {
+  const name = String(settings.site_name || 'Community Sports Club').slice(0, 45);
+  const themeColour = HEX_COLOUR.test(settings.primary_colour) ? settings.primary_colour : DEFAULT_THEME_COLOUR;
+  return {
+    id: '/',
+    name,
+    short_name: shortName(name),
+    description: String(settings.tagline || '').slice(0, 300),
+    start_url: '/',
+    scope: '/',
+    display: 'standalone',
+    orientation: 'any',
+    background_color: DEFAULT_THEME_COLOUR,
+    theme_color: themeColour,
+    lang: 'en',
+    categories: ['sports'],
+    icons: [
+      { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+    ]
+  };
+}
 
 export function createApp({ db: database, config, staticDirectory = publicDirectory }) {
   const app = express();
@@ -88,11 +128,31 @@ export function createApp({ db: database, config, staticDirectory = publicDirect
     response.status(404).json({ error: 'That API route could not be found.' });
   });
 
+  // The installable app takes its name and colour from Site settings, falling
+  // back to the defaults so the manifest always loads.
+  app.get('/manifest.webmanifest', async (request, response) => {
+    let settings = DEFAULT_SETTINGS;
+    try {
+      settings = await cache.get('settings', READ_CACHE_MS, () => getSettings(db));
+    } catch {
+      response.set('Cache-Control', 'no-store');
+    }
+    if (!response.get('Cache-Control')) {
+      response.set('Cache-Control', `public, max-age=${MANIFEST_MAX_AGE}`);
+    }
+    response.type('application/manifest+json').send(JSON.stringify(buildManifest(settings)));
+  });
+
   app.use(express.static(staticDirectory, {
     index: 'index.html',
     setHeaders(response, filePath) {
       if (filePath.includes(`${path.sep}images${path.sep}sports${path.sep}`)) {
         response.set('Cache-Control', `public, max-age=${SPORT_IMAGE_MAX_AGE}`);
+      } else if (filePath.includes(`${path.sep}icons${path.sep}`)) {
+        response.set('Cache-Control', `public, max-age=${SPORT_IMAGE_MAX_AGE}`);
+      } else if (filePath.endsWith(`${path.sep}sw.js`)) {
+        // Browsers must always see the newest service worker.
+        response.set('Cache-Control', 'no-cache');
       }
     }
   }));

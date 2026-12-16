@@ -3,9 +3,18 @@
 <html lang="en" data-sport="generic">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Fixtures, results, news and teams for our community sports club.">
   <meta name="theme-color" content="#0d0f13">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sports Club">
   <title>Community Sports Club</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <script>if (location.pathname.replace(/\/+$/, '') === '') document.documentElement.classList.add('home-loading');</script>
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.js"></script>
@@ -46,6 +55,7 @@
         <a href="/login" data-signed-out>Log in</a>
         <a href="/register" data-signed-out>Register</a>
         <button id="logout-button" class="link-button" type="button" data-signed-in hidden>Log out</button>
+        <button id="install-button" class="secondary install-button" type="button" hidden>Install app</button>
       </div>
     </div>
   </header>
